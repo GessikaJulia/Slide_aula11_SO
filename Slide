@@ -1,0 +1,191 @@
+\documentclass{beamer}
+
+% --- Configurações de Tema e Cores ---
+\usetheme{Madrid}
+\usecolortheme{beaver} % Esquema de cores avermelhado/cinza (profissional)
+
+% --- Pacotes Básicos ---
+\usepackage[portuguese]{babel}
+\usepackage{booktabs} % Para tabelas bonitas
+\usepackage{adjustbox} % Para ajustar tabelas grandes
+
+% --- Metadados da Apresentação ---
+\title{Sistemas de Arquivos}
+\subtitle{Evolução, Arquitetura e Funcionalidades}
+\author{Gessika \& Shayra}
+\date{\today}
+\institute{Sistemas Operacionais}
+
+\begin{document}
+
+% Slide 1: Título
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Slide 2: Introdução
+\begin{frame}{Introdução e Estrutura Geral}
+    \begin{block}{O Início de Tudo: Setor 0 (MBR)}
+        O \textbf{Master Boot Record} é o ponto de partida. Ele informa ao computador onde começa cada partição e qual sistema carregar.
+    \end{block}
+    
+    \vspace{0.5cm}
+    
+    \begin{columns}
+        \column{0.45\textwidth}
+        \begin{alertblock}{Bloco de Boot}
+            O primeiro bloco de uma partição. Mesmo sem SO instalado, este espaço é reservado.
+        \end{alertblock}
+        
+        \column{0.45\textwidth}
+        \begin{exampleblock}{Superbloco \& Raiz}
+            Contém parâmetros vitais (tamanho, blocos livres) e o topo da árvore de arquivos.
+        \end{exampleblock}
+    \end{columns}
+\end{frame}
+
+% Slide 3: Divisão Parte 1 (Gessika)
+\section{Parte 1: FAT e HPFS}
+\begin{frame}[plain]
+    \centering
+    \Huge \textcolor{darkred}{Parte 1: FAT e HPFS}
+    
+    \vspace{1cm}
+    \large \textit{A Era da Tabela de Alocação e a Transição}
+    
+    \vspace{0.5cm}
+    \small Apresentado por: \textbf{Gessika}
+\end{frame}
+
+% Slide 4: FAT16 e FAT32
+\begin{frame}{FAT16 e FAT32 (File Allocation Table)}
+    Utilizado amplamente no MS-DOS e versões antigas do Windows.
+    
+    \vspace{0.5cm}
+    \begin{itemize}
+        \item \textbf{Estrutura:} Utiliza uma "lista encadeada" na memória (a Tabela FAT) para mapear os fragmentos do arquivo.
+        \item \textbf{Limitações de Tamanho:}
+        \begin{itemize}
+            \item \textbf{FAT16:} Limitado a partições de 2GB.
+            \item \textbf{FAT32:} Suporta discos maiores, mas \textbf{arquivos individuais} não podem exceder 4GB.
+        \end{itemize}
+        \item \textbf{Vulnerabilidade:} A tabela pode corromper facilmente em caso de queda de energia durante a gravação.
+    \end{itemize}
+\end{frame}
+
+% Slide 5: HPFS
+\begin{frame}{HPFS (High Performance File System)}
+    Criado pela IBM e Microsoft para o sistema \textbf{OS/2}. Conhecido como "A Ponte para o Futuro".
+    
+    \vspace{0.5cm}
+    \begin{enumerate}
+        \item \textbf{Inovação nos Nomes:}
+        Permitiu nomes de arquivos longos (superando o limite de 8.3 caracteres do DOS).
+        
+        \item \textbf{Desempenho Otimizado:}
+        Organizava os dados estrategicamente para reduzir a fragmentação, superando a eficiência da FAT.
+        
+        \item \textbf{Legado:}
+        Serviu de base arquitetural para o NTFS, embora tenha caído em desuso com o fim do OS/2.
+    \end{enumerate}
+\end{frame}
+
+% Slide 6: Divisão Parte 2 (Shayra)
+\section{Parte 2: NTFS, Linux e Apple}
+\begin{frame}[plain]
+    \centering
+    \Huge \textcolor{darkred}{Parte 2: NTFS, Linux e Apple}
+    
+    \vspace{1cm}
+    \large \textit{Journaling, I-nodes e SSDs}
+    
+    \vspace{0.5cm}
+    \small Apresentado por: \textbf{Shayra}
+\end{frame}
+
+% Slide 7: NTFS
+\begin{frame}{NTFS (New Technology File System)}
+    O padrão moderno do Windows.
+    
+    \vspace{0.5cm}
+    \begin{block}{A Revolução do Journaling (Diário)}
+        O sistema anota a operação em um "log" antes de executá-la. Se o computador travar, ele lê o log e recupera a integridade dos dados automaticamente.
+    \end{block}
+    
+    \begin{itemize}
+        \item \textbf{Segurança:} Introduziu ACLs (Listas de Controle de Acesso) para definir permissões de leitura/escrita por usuário.
+        \item \textbf{Robustez:} Suporta volumes e arquivos massivos, eliminando as barreiras da FAT32.
+    \end{itemize}
+\end{frame}
+
+% Slide 8: EXT4
+\begin{frame}{EXT4 (Linux / Android)}
+    Padrão na maioria das distribuições Linux. Foco em eficiência.
+    
+    \vspace{0.5cm}
+    \begin{itemize}
+        \item \textbf{I-nodes (Nó-índice):}
+        Ao contrário da FAT (que carrega uma tabela gigante na RAM), o EXT4 usa I-nodes. O sistema carrega apenas a estrutura do arquivo que está em uso.
+        
+        \item \textbf{Extents:}
+        Tecnologia que melhora a performance para arquivos grandes e reduz a fragmentação do disco.
+        
+        \item \textbf{Proteção:}
+        Assim como o NTFS, possui um sistema de \textit{Journaling} robusto contra falhas.
+    \end{itemize}
+\end{frame}
+
+% Slide 9: APFS
+\begin{frame}{APFS (Apple File System)}
+    Otimizado para o ecossistema Apple (macOS, iOS).
+    
+    \vspace{0.5cm}
+    \begin{columns}
+        \column{0.5\textwidth}
+        \begin{itemize}
+            \item \textbf{Nativo para SSD:}
+            Criado em 2017 para substituir o HFS+. Focado em baixa latência de memórias Flash.
+            \item \textbf{Criptografia Total:}
+            Segurança integrada na base do sistema de arquivos.
+        \end{itemize}
+        
+        \column{0.5\textwidth}
+        \begin{block}{Clonagem Instantânea}
+            Duplicar um arquivo não ocupa espaço extra imediatamente. O sistema cria apenas uma nova referência (ponteiro) até que o arquivo seja modificado.
+        \end{block}
+    \end{columns}
+\end{frame}
+
+% Slide 10: Comparativo
+\begin{frame}{Resumo Comparativo Completo}
+    \begin{table}
+        \centering
+        \resizebox{\textwidth}{!}{% Ajusta a tabela para caber no slide
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{l l l l}
+            \toprule
+            \textbf{Sistema} & \textbf{Uso Principal} & \textbf{Ponto Forte} & \textbf{Limitação} \\
+            \midrule
+            \textbf{FAT16} & MS-DOS/Antigos & Simplicidade Extrema & Máx 2GB Partição \\
+            \textbf{FAT32} & Pen Drives & Compatibilidade & Max 4GB Arq. / Sem Log \\
+            \textbf{HPFS} & OS/2 (Antigo) & Nomes Longos & Obsoleto \\
+            \textbf{NTFS} & Windows & Journaling & Fragmentação (HD) \\
+            \textbf{EXT4} & Linux & Eficiência RAM & Não nativo Windows \\
+            \textbf{APFS} & Apple (Mac/iPhone) & Otimização SSD & Ecossistema Fechado \\
+            \bottomrule
+        \end{tabular}
+        }
+        \caption{Comparação entre as gerações de sistemas de arquivos}
+    \end{table}
+\end{frame}
+
+% Slide 11: Encerramento
+\begin{frame}
+    \centering
+    \Huge \textbf{Obrigada!}
+    
+    \vspace{1cm}
+    \small Referências: \\ "Sistema de Arquivos - Parte II" (Dr. Fernando B. Matos)
+\end{frame}
+
+\end{document}
